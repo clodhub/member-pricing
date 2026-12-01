@@ -8,7 +8,7 @@ import * as web from "../implementation/web/index.ts";
 import { createStore } from "./fixtures/records.ts";
 import { countingSource, createVoucherCodes } from "./fixtures/codes.ts";
 import { importRendered, placeholders } from "./render.ts";
-import { friendsOfTheStudio } from "../examples/consumer.ts";
+import { friendsOfTheShop } from "../examples/consumer.ts";
 
 const template = new URL("../implementation/web/settings.ts", import.meta.url);
 const MINUTE = 60_000;
@@ -19,17 +19,17 @@ function clock(start: string) {
 }
 
 const options = [{ minutes: 45, price: 6000 }, { minutes: 60, price: 7000 }, { minutes: null, price: 9000 }];
-const discount: PricingRule = { mode: "discount", discountPercent: 15, itemSlugs: ["deep-facial"], categorySlugs: ["massage"], allItems: false };
+const discount: PricingRule = { mode: "discount", discountPercent: 15, itemSlugs: ["example-service-2"], categorySlugs: ["example-category-1"], allItems: false };
 const custom: PricingRule = {
-  mode: "custom", discountPercent: 0, itemSlugs: ["relaxing-massage"], categorySlugs: [], allItems: false,
-  itemPricing: { "relaxing-massage": { type: "fixed", minutes: 60, price: 5000 } },
+  mode: "custom", discountPercent: 0, itemSlugs: ["example-service-1"], categorySlugs: [], allItems: false,
+  itemPricing: { "example-service-1": { type: "fixed", minutes: 60, price: 5000 } },
 };
 const mixed: PricingRule = {
-  mode: "mixed", discountPercent: 0, itemSlugs: ["relaxing-massage", "deep-facial"], categorySlugs: [], allItems: false,
-  itemPricing: { "relaxing-massage": { type: "fixed", minutes: 45, price: 4000 }, "deep-facial": { type: "discount", discountPercent: 20, minutes: 0, price: 0 } },
+  mode: "mixed", discountPercent: 0, itemSlugs: ["example-service-1", "example-service-2"], categorySlugs: [], allItems: false,
+  itemPricing: { "example-service-1": { type: "fixed", minutes: 45, price: 4000 }, "example-service-2": { type: "discount", discountPercent: 20, minutes: 0, price: 0 } },
 };
 const friends = {
-  title: { en: "Friends of the studio", es: "Amigos del estudio" }, mode: "discount", discountPercent: 15, categorySlugs: ["massage"],
+  title: { en: "Friends of the shop", es: "Amigos de la tienda" }, mode: "discount", discountPercent: 15, categorySlugs: ["example-category-1"],
   validity: { amount: 3, unit: "months" },
 };
 
@@ -76,35 +76,35 @@ test("the settings template names only declared plain settings and renders to th
 
 test("eligibility follows the plan's mode: custom and mixed plans cover the items they price", () => {
   assert.equal(isEligible(null, "anything", "any"), true);
-  assert.equal(isEligible(discount, "aromatherapy-massage", "massage"), true);
-  assert.equal(isEligible(discount, "deep-facial", "facials"), true);
-  assert.equal(isEligible(discount, "hydrating-facial", "facials"), false);
+  assert.equal(isEligible(discount, "example-service-3", "example-category-1"), true);
+  assert.equal(isEligible(discount, "example-service-2", "example-category-2"), true);
+  assert.equal(isEligible(discount, "example-service-8", "example-category-2"), false);
   assert.equal(isEligible({ ...discount, itemSlugs: [], categorySlugs: [], allItems: true }, "x", "y"), true);
-  assert.equal(isEligible(custom, "relaxing-massage", "massage"), true);
-  assert.equal(isEligible(custom, "aromatherapy-massage", "massage"), false);
-  assert.equal(isEligible(mixed, "deep-facial", "facials"), true);
-  assert.equal(isEligible(mixed, "constructor", "massage"), false);
-  assert.equal(isEligible(custom, "toString", "massage"), false);
+  assert.equal(isEligible(custom, "example-service-1", "example-category-1"), true);
+  assert.equal(isEligible(custom, "example-service-3", "example-category-1"), false);
+  assert.equal(isEligible(mixed, "example-service-2", "example-category-2"), true);
+  assert.equal(isEligible(mixed, "constructor", "example-category-1"), false);
+  assert.equal(isEligible(custom, "toString", "example-category-1"), false);
 });
 
 test("fixed prices: every item of a custom plan, the fixed items of a mixed plan", () => {
-  assert.equal(isFixedPrice(null, "relaxing-massage"), false);
-  assert.equal(isFixedPrice(custom, "relaxing-massage"), true);
-  assert.equal(isFixedPrice(custom, "aromatherapy-massage"), true);
-  assert.equal(isFixedPrice(mixed, "relaxing-massage"), true);
-  assert.equal(isFixedPrice(mixed, "deep-facial"), false);
-  assert.equal(isFixedPrice(discount, "deep-facial"), false);
+  assert.equal(isFixedPrice(null, "example-service-1"), false);
+  assert.equal(isFixedPrice(custom, "example-service-1"), true);
+  assert.equal(isFixedPrice(custom, "example-service-3"), true);
+  assert.equal(isFixedPrice(mixed, "example-service-1"), true);
+  assert.equal(isFixedPrice(mixed, "example-service-2"), false);
+  assert.equal(isFixedPrice(discount, "example-service-2"), false);
 });
 
 test("the discount of an item: the plan's for covered items, a mixed plan's per item", () => {
-  assert.equal(discountPercentFor(null, "deep-facial", "facials"), null);
-  assert.equal(discountPercentFor(discount, "deep-facial", "facials"), 15);
-  assert.equal(discountPercentFor(discount, "hydrating-facial", "facials"), null);
-  assert.equal(discountPercentFor({ ...discount, discountPercent: 0 }, "deep-facial", "facials"), null);
-  assert.equal(discountPercentFor(mixed, "deep-facial", "facials"), 20);
-  assert.equal(discountPercentFor(mixed, "relaxing-massage", "massage"), null);
-  assert.equal(discountPercentFor(mixed, "aromatherapy-massage", "massage"), null);
-  assert.equal(discountPercentFor(custom, "relaxing-massage", "massage"), null);
+  assert.equal(discountPercentFor(null, "example-service-2", "example-category-2"), null);
+  assert.equal(discountPercentFor(discount, "example-service-2", "example-category-2"), 15);
+  assert.equal(discountPercentFor(discount, "example-service-8", "example-category-2"), null);
+  assert.equal(discountPercentFor({ ...discount, discountPercent: 0 }, "example-service-2", "example-category-2"), null);
+  assert.equal(discountPercentFor(mixed, "example-service-2", "example-category-2"), 20);
+  assert.equal(discountPercentFor(mixed, "example-service-1", "example-category-1"), null);
+  assert.equal(discountPercentFor(mixed, "example-service-3", "example-category-1"), null);
+  assert.equal(discountPercentFor(custom, "example-service-1", "example-category-1"), null);
 });
 
 test("a discount is taken in minor units and rounded half up", () => {
@@ -120,26 +120,26 @@ test("a discount is taken in minor units and rounded half up", () => {
 });
 
 test("one price resolver for the reserve page and the server", () => {
-  assert.deepEqual(resolveItemPrice(null, "relaxing-massage", "massage", options, 60), { price: 7000, minutes: 60 });
-  assert.equal(resolveItemPrice(null, "relaxing-massage", "massage", options, 90), null);
-  assert.deepEqual(resolveItemPrice(discount, "relaxing-massage", "massage", options, 45), { price: 5100, minutes: 45 });
-  assert.deepEqual(resolveItemPrice(discount, "hydrating-facial", "facials", options, 60), { price: 7000, minutes: 60 });
+  assert.deepEqual(resolveItemPrice(null, "example-service-1", "example-category-1", options, 60), { price: 7000, minutes: 60 });
+  assert.equal(resolveItemPrice(null, "example-service-1", "example-category-1", options, 90), null);
+  assert.deepEqual(resolveItemPrice(discount, "example-service-1", "example-category-1", options, 45), { price: 5100, minutes: 45 });
+  assert.deepEqual(resolveItemPrice(discount, "example-service-8", "example-category-2", options, 60), { price: 7000, minutes: 60 });
   // A fixed price sells only its own length; a custom plan sells nothing else.
-  assert.deepEqual(resolveItemPrice(custom, "relaxing-massage", "massage", options, 60), { price: 5000, minutes: 60 });
-  assert.equal(resolveItemPrice(custom, "relaxing-massage", "massage", options, 45), null);
-  assert.equal(resolveItemPrice(custom, "aromatherapy-massage", "massage", options, 60), null);
-  assert.deepEqual(resolveItemPrice(mixed, "relaxing-massage", "massage", options, 45), { price: 4000, minutes: 45 });
-  assert.equal(resolveItemPrice(mixed, "relaxing-massage", "massage", options, 60), null);
-  assert.deepEqual(resolveItemPrice(mixed, "deep-facial", "facials", options, 60), { price: 5600, minutes: 60 });
-  assert.deepEqual(resolveItemPrice(mixed, "aromatherapy-massage", "massage", options, 60), { price: 7000, minutes: 60 });
+  assert.deepEqual(resolveItemPrice(custom, "example-service-1", "example-category-1", options, 60), { price: 5000, minutes: 60 });
+  assert.equal(resolveItemPrice(custom, "example-service-1", "example-category-1", options, 45), null);
+  assert.equal(resolveItemPrice(custom, "example-service-3", "example-category-1", options, 60), null);
+  assert.deepEqual(resolveItemPrice(mixed, "example-service-1", "example-category-1", options, 45), { price: 4000, minutes: 45 });
+  assert.equal(resolveItemPrice(mixed, "example-service-1", "example-category-1", options, 60), null);
+  assert.deepEqual(resolveItemPrice(mixed, "example-service-2", "example-category-2", options, 60), { price: 5600, minutes: 60 });
+  assert.deepEqual(resolveItemPrice(mixed, "example-service-3", "example-category-1", options, 60), { price: 7000, minutes: 60 });
   assert.equal(resolveItemPrice(null, "x", "y", [{ minutes: null, price: 100 }], 0), null);
 });
 
 test("a discount plan's input is checked as the source checked it", () => {
-  const checked = validatePlanInput({ ...friends, title: { en: " Friends ", fr: "Amis" }, conditions: { en: "Regulars only.", es: "" }, itemSlugs: ["deep-facial", "deep-facial"] });
+  const checked = validatePlanInput({ ...friends, title: { en: " Friends ", fr: "Amis" }, conditions: { en: "Regulars only.", es: "" }, itemSlugs: ["example-service-2", "example-service-2"] });
   assert.deepEqual(checked, { ok: true, plan: {
     title: { en: "Friends", fr: "Amis" }, conditions: { en: "Regulars only." }, validity: { amount: 3, unit: "months" },
-    rule: { mode: "discount", discountPercent: 15, itemSlugs: ["deep-facial"], categorySlugs: ["massage"], allItems: false },
+    rule: { mode: "discount", discountPercent: 15, itemSlugs: ["example-service-2"], categorySlugs: ["example-category-1"], allItems: false },
   } });
   const code = (input: unknown) => {
     const result = validatePlanInput(input);
@@ -156,7 +156,7 @@ test("a discount plan's input is checked as the source checked it", () => {
   assert.equal(code({ ...friends, mode: "free" }), "INVALID_MODE");
   for (const discountPercent of [undefined, 0, 100, 12.5, "15"]) assert.equal(code({ ...friends, discountPercent }), "INVALID_DISCOUNT");
   assert.equal(code({ ...friends, categorySlugs: [] }), "INVALID_SCOPE");
-  assert.equal(code({ ...friends, itemSlugs: "deep-facial" }), "INVALID_SCOPE");
+  assert.equal(code({ ...friends, itemSlugs: "example-service-2" }), "INVALID_SCOPE");
   assert.equal(code({ ...friends, allItems: "yes" }), "INVALID_SCOPE");
   const all = validatePlanInput({ ...friends, categorySlugs: [], allItems: true, mode: undefined });
   assert.equal(all.ok && all.plan.rule.allItems, true);
@@ -165,11 +165,11 @@ test("a discount plan's input is checked as the source checked it", () => {
 });
 
 test("custom and mixed plans price each item within the settings' bounds and cover only those items", () => {
-  const plan = { title: { en: "Staff" }, validity: { amount: 1, unit: "year" }, discountPercent: 30, categorySlugs: ["massage"], allItems: true };
-  const customPlan = validatePlanInput({ ...plan, mode: "custom", itemPricing: { "relaxing-massage": { minutes: 60, price: 5000, type: "discount" } } });
+  const plan = { title: { en: "Staff" }, validity: { amount: 1, unit: "year" }, discountPercent: 30, categorySlugs: ["example-category-1"], allItems: true };
+  const customPlan = validatePlanInput({ ...plan, mode: "custom", itemPricing: { "example-service-1": { minutes: 60, price: 5000, type: "discount" } } });
   assert.deepEqual(customPlan.ok && customPlan.plan.rule, custom);
   const mixedPlan = validatePlanInput({ ...plan, mode: "mixed", itemPricing: {
-    "relaxing-massage": { type: "fixed", minutes: 45, price: 4000 }, "deep-facial": { type: "discount", discountPercent: 20, minutes: 60, price: 9500 } } });
+    "example-service-1": { type: "fixed", minutes: 45, price: 4000 }, "example-service-2": { type: "discount", discountPercent: 20, minutes: 60, price: 9500 } } });
   assert.deepEqual(mixedPlan.ok && mixedPlan.plan.rule, mixed);
   const code = (mode: string, itemPricing: unknown, settings = DEFAULT_SETTINGS) => {
     const result = validatePlanInput({ ...plan, mode, itemPricing }, settings);
@@ -177,19 +177,19 @@ test("custom and mixed plans price each item within the settings' bounds and cov
   };
   assert.equal(code("custom", undefined), "MISSING_ITEMS: a custom plan prices at least one item");
   assert.equal(code("mixed", {}), "MISSING_ITEMS: a mixed plan prices at least one item");
-  assert.equal(code("mixed", { "deep-facial": { minutes: 60, price: 5000 } }), 'INVALID_ITEM_TYPE: item "deep-facial": type is "discount" or "fixed"');
-  assert.equal(code("custom", { "deep-facial": "cheap" }), 'INVALID_ITEM_TYPE: item "deep-facial": type is "discount" or "fixed"');
-  assert.equal(code("mixed", { "deep-facial": { type: "discount", discountPercent: 0 } }), 'INVALID_DISCOUNT: item "deep-facial": discountPercent is a whole number from 1 to 99');
-  assert.equal(code("custom", { "deep-facial": { minutes: 62, price: 5000 } }), 'INVALID_MINUTES: item "deep-facial": minutes is a multiple of 5 from 5 to 180');
-  assert.equal(code("custom", { "deep-facial": { minutes: 185, price: 5000 } }).split(":")[0], "INVALID_MINUTES");
-  assert.equal(code("custom", { "deep-facial": { minutes: 60, price: 5050 } }), 'INVALID_PRICE: item "deep-facial": price is a multiple of 500 from 500 to 50000 minor units');
-  assert.equal(code("custom", { "deep-facial": { minutes: 60, price: 0 } }).split(":")[0], "INVALID_PRICE");
-  assert.equal(code("custom", { "deep-facial": { minutes: 60, price: 50500 } }).split(":")[0], "INVALID_PRICE");
-  assert.equal(code("custom", { "deep.facial": { minutes: 60, price: 5000 } }), 'INVALID_SCOPE: "deep.facial" is not an item slug');
+  assert.equal(code("mixed", { "example-service-2": { minutes: 60, price: 5000 } }), 'INVALID_ITEM_TYPE: item "example-service-2": type is "discount" or "fixed"');
+  assert.equal(code("custom", { "example-service-2": "cheap" }), 'INVALID_ITEM_TYPE: item "example-service-2": type is "discount" or "fixed"');
+  assert.equal(code("mixed", { "example-service-2": { type: "discount", discountPercent: 0 } }), 'INVALID_DISCOUNT: item "example-service-2": discountPercent is a whole number from 1 to 99');
+  assert.equal(code("custom", { "example-service-2": { minutes: 62, price: 5000 } }), 'INVALID_MINUTES: item "example-service-2": minutes is a multiple of 5 from 5 to 180');
+  assert.equal(code("custom", { "example-service-2": { minutes: 185, price: 5000 } }).split(":")[0], "INVALID_MINUTES");
+  assert.equal(code("custom", { "example-service-2": { minutes: 60, price: 5050 } }), 'INVALID_PRICE: item "example-service-2": price is a multiple of 500 from 500 to 50000 minor units');
+  assert.equal(code("custom", { "example-service-2": { minutes: 60, price: 0 } }).split(":")[0], "INVALID_PRICE");
+  assert.equal(code("custom", { "example-service-2": { minutes: 60, price: 50500 } }).split(":")[0], "INVALID_PRICE");
+  assert.equal(code("custom", { "example.service": { minutes: 60, price: 5000 } }), 'INVALID_SCOPE: "example.service" is not an item slug');
   assert.equal(code("custom", { __proto__: null, $where: { minutes: 60, price: 5000 } }).split(":")[0], "INVALID_SCOPE");
   const fine = { ...DEFAULT_SETTINGS, minimumMinutes: 10, minutesStep: 10, fixedPriceStep: 50, minimumFixedPrice: 50 };
-  assert.equal(code("custom", { "deep-facial": { minutes: 70, price: 4550 } }, fine), "ok");
-  assert.equal(code("custom", { "deep-facial": { minutes: 75, price: 4550 } }, fine).split(":")[0], "INVALID_MINUTES");
+  assert.equal(code("custom", { "example-service-2": { minutes: 70, price: 4550 } }, fine), "ok");
+  assert.equal(code("custom", { "example-service-2": { minutes: 75, price: 4550 } }, fine).split(":")[0], "INVALID_MINUTES");
 });
 
 test("a voucher runs for its plan's weeks, calendar months or years", () => {
@@ -223,9 +223,9 @@ test("plans: created switched off, listed newest first with their member counts,
   assert.deepEqual(await members.plan(plan._id), plan);
   assert.deepEqual(await members.createPlan({ ...friends, discountPercent: 0 }), { ok: false, code: "INVALID_DISCOUNT", error: "discountPercent is a whole number from 1 to 99" });
   time.advance(1);
-  const staff = await members.createPlan({ title: { en: "Staff" }, mode: "custom", itemPricing: { "relaxing-massage": { minutes: 60, price: 5000 } }, validity: { amount: 1, unit: "year" } });
+  const staff = await members.createPlan({ title: { en: "Staff" }, mode: "custom", itemPricing: { "example-service-1": { minutes: 60, price: 5000 } }, validity: { amount: 1, unit: "year" } });
   assert.ok(staff.ok);
-  assert.deepEqual((await members.listPlans()).map((item) => [item.title.en, item.memberCount]), [["Staff", 0], ["Friends of the studio", 0]]);
+  assert.deepEqual((await members.listPlans()).map((item) => [item.title.en, item.memberCount]), [["Staff", 0], ["Friends of the shop", 0]]);
 
   assert.deepEqual(await members.openSession(plan._id), { ok: false, code: "INACTIVE" });
   const on = await members.setPlanActive(plan._id, true);
@@ -241,16 +241,16 @@ test("plans: created switched off, listed newest first with their member counts,
   time.advance(1);
   const edited = await members.updatePlan(plan._id, { discountPercent: 20, title: { en: "Friends" } });
   assert.ok(edited.ok);
-  assert.deepEqual([edited.plan.title, edited.plan.rule.discountPercent, edited.plan.rule.categorySlugs, edited.plan.active], [{ en: "Friends" }, 20, ["massage"], true]);
+  assert.deepEqual([edited.plan.title, edited.plan.rule.discountPercent, edited.plan.rule.categorySlugs, edited.plan.active], [{ en: "Friends" }, 20, ["example-category-1"], true]);
   assert.deepEqual(edited.plan.updatedAt, time.now());
   assert.equal((await members.lookup(first.code))?.rule.discountPercent, 15);
-  const switched = await members.updatePlan(plan._id, { mode: "mixed", itemPricing: { "deep-facial": { type: "discount", discountPercent: 25 } } });
+  const switched = await members.updatePlan(plan._id, { mode: "mixed", itemPricing: { "example-service-2": { type: "discount", discountPercent: 25 } } });
   assert.ok(switched.ok);
-  assert.deepEqual(switched.plan.rule, { mode: "mixed", discountPercent: 0, itemSlugs: ["deep-facial"], categorySlugs: [], allItems: false,
-    itemPricing: { "deep-facial": { type: "discount", discountPercent: 25, minutes: 0, price: 0 } } });
+  assert.deepEqual(switched.plan.rule, { mode: "mixed", discountPercent: 0, itemSlugs: ["example-service-2"], categorySlugs: [], allItems: false,
+    itemPricing: { "example-service-2": { type: "discount", discountPercent: 25, minutes: 0, price: 0 } } });
   const back = await members.updatePlan(plan._id, { mode: "discount", discountPercent: 10 });
   assert.ok(back.ok);
-  assert.deepEqual(back.plan.rule, { mode: "discount", discountPercent: 10, itemSlugs: ["deep-facial"], categorySlugs: [], allItems: false });
+  assert.deepEqual(back.plan.rule, { mode: "discount", discountPercent: 10, itemSlugs: ["example-service-2"], categorySlugs: [], allItems: false });
   assert.deepEqual(await members.updatePlan(plan._id, { validity: { amount: 0, unit: "weeks" } }), {
     ok: false, code: "INVALID_VALIDITY", error: "validity is a whole amount from 1 to 1000 of weeks, months or year" });
   assert.deepEqual(await members.updatePlan(plan._id, "x"), { ok: false, code: "INVALID_INPUT", error: "a plan is an object" });
@@ -367,7 +367,7 @@ test("validating a code for the reserve page: missing, unknown, revoked, expired
     valid: true, code: voucher.code, rule: plan.rule, name: "Ana Example", email: "ana@example.com", expiresAt: voucher.expiresAt });
   assert.deepEqual(await members.activeRule("AAAAAAAAAAAA"), { rule: plan.rule, voucher });
   assert.equal(members.resolveItemPrice, resolveItemPrice);
-  assert.deepEqual(members.resolveItemPrice(plan.rule, "relaxing-massage", "massage", options, 60), { price: 5950, minutes: 60 });
+  assert.deepEqual(members.resolveItemPrice(plan.rule, "example-service-1", "example-category-1", options, 60), { price: 5950, minutes: 60 });
   time.advance(92 * 24 * 60 + 1);
   assert.deepEqual(await members.activeRule(voucher.code), null);
   assert.deepEqual(await members.validate(voucher.code), { valid: false, reason: "expired" });
@@ -473,8 +473,8 @@ test("the web entry holds the pure rules and the server entry adds the service",
   assert.deepEqual([PLANS_COLLECTION, VOUCHERS_COLLECTION, SESSIONS_COLLECTION], ["memberPlans", "memberVouchers", "memberSessions"]);
 });
 
-test("the example signs a member up and prices Example Studio's massage the same on the page and the server", async () => {
+test("the example signs a member up and prices Example Shop's service the same on the page and the server", async () => {
   const time = clock("2026-03-02T10:00:00Z");
-  const result = await friendsOfTheStudio(createStore({ now: time.now }), createVoucherCodes({ source: countingSource() }), time.now);
+  const result = await friendsOfTheShop(createStore({ now: time.now }), createVoucherCodes({ source: countingSource() }), time.now);
   assert.deepEqual(result, { email: "ana@example.com", page: { price: 5950, minutes: 60 }, server: { price: 5950, minutes: 60 } });
 });

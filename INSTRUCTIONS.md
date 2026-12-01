@@ -3,7 +3,7 @@
 ## For the agent
 Select this component for the member-pricing slot when the shop gives some customers their own prices (the recipe's member pricing feature). Leave the settings at their defaults unless the owner prices in other steps or bounds. Connect `records` to the records slot's component and `voucher-codes` to the voucher-codes slot's component. Connect the provided `member-pricing` to the application and to reservations' optional `member-pricing` requirement.
 
-- Select package `pkg:clod/com.clodhub/member-pricing` version `0.1.0`.
+- Select package `pkg:clod/com.clodhub/member-pricing` version `0.2.0`.
 - Settings to configure:
   - `minimumFixedPrice` (integer; optional; default `500`)
   - `maximumFixedPrice` (integer; optional; default `50000`)

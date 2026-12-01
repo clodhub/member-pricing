@@ -1,6 +1,6 @@
 {
   "name": "member-pricing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
   "title": "Member pricing",
   "description": "Member plans with a discount, fixed prices or both, sign-up through a link the shop shares and staff approve, member vouchers, and the one price resolver the reserve page and the server share, kept in a records store.",
@@ -113,7 +113,7 @@
     "integration": "The application creates the service once per process with `createMemberPricing({ records, codes })`, where `codes` is the voucher-codes slot's `createVoucherCodes({ source })`, and calls `ensureIndexes()` at start. The owner's routes (behind staff-access) call `listPlans`, `createPlan`, `updatePlan`, `setPlanActive`, `removePlan`, `openSession` (then show the address of its own sign-up page for that session id, and a QR code of it), `session` (to watch for the person's details), `approve`, `lookup`, `revoke`, `remove`, `changeEmail` and `vouchersOf`; the customer's wallet (an app installed after the sign-up) asks `vouchersByEmail(email)` once email verification has confirmed the address; after `approve`, `changeEmail` (resend) and `remove` (when `notify` is true) the application emails the member. The sign-up page calls `session` and `submitSession`. The reserve page calls `validate(code)` and prices each line with `resolveItemPrice(rule, slug, categorySlug, item.options, minutes)` from `web/index.ts`; reservations prices the booking with the rule `activeRule(code)` gives and the same function, which the service also carries as `resolveItemPrice` because reservations receives only the service, and refuses the booking with `MEMBER_CODE_INVALID` when `activeRule` gives null.",
     "infrastructure": "No service or account. Plans, vouchers and sign-up sessions are documents in the records collections `memberPlans`, `memberVouchers` and `memberSessions` (`PLANS_COLLECTION`, `VOUCHERS_COLLECTION`, `SESSIONS_COLLECTION`); the store removes sessions `sessionMinutes` after they are opened, and the code reads their age by its own clock as well.",
     "verification": "`tests/web.test.ts` checks the settings template and its defaults; eligibility, fixed prices, discounts and the shared price resolver in the three modes, with the source's cases; rounding in minor units; the plan form's checks with their codes; validity in weeks, calendar months and years; the service over the records fixture with a voucher codes double that follows the voucher codes class's document (plans, sign-up sessions and their lifetime, approval once, a taken code drawn again, a failed approval returning the session to staff, validation reasons, lookups, revocation, removal, email changes, the vouchers of an address, expiry, indexes); the records export carried to another store; and the example. The member pricing class suite (`classes/member-pricing-class/check.mjs`) checks the same contract against any implementation.",
-    "scenarios": "Example Studio's \"Friends of the studio\" plan gives 15% off massages for six months. At the desk, staff open a sign-up and show its QR code; Ana enters her name and email on her phone, staff approve, and the application emails her the code. On the reserve page she enters it, sees the 60-minute Relaxing Massage at 63.75 euros instead of 75, and the server charges the same. Staff later revoke a partner's code and her next booking is refused.",
+    "scenarios": "Example Shop's \"Friends of the shop\" plan gives 15% off Example category 1 for six months. At the desk, staff open a sign-up and show its QR code; Ana enters her name and email on her phone, staff approve, and the application emails her the code. On the reserve page she enters it, sees the 60-minute Example service 1 at 63.75 euros instead of 75, and the server charges the same. Staff later revoke a partner's code and her next booking is refused.",
     "updates": "Patch updates replace the files only; plans, vouchers and sessions stay in the records store in the forms their schemas describe (`interfaces/member-plan.schema.json`, `member-voucher.schema.json`, `member-session.schema.json`). Removing the component leaves the three collections in the store; vouchers then give no prices."
   },
   "agentInstructions": "Select this component for the member-pricing slot when the shop gives some customers their own prices (the recipe's member pricing feature). Leave the settings at their defaults unless the owner prices in other steps or bounds. Connect `records` to the records slot's component and `voucher-codes` to the voucher-codes slot's component. Connect the provided `member-pricing` to the application and to reservations' optional `member-pricing` requirement.",
@@ -288,13 +288,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/member-pricing-class",
-        "version": "1.0.0",
-        "digest": "1d37fd9eb431274ea4847f568f4dc715d794e1894fca76e7526721f8d09064b0"
+        "version": "1.1.0",
+        "digest": "bd3e574d2790525949258182de43b0790135b640efff7177a2ba5dbec5e03f24"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/member-pricing-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Member pricing",
         "summary": "Member plans with discounts, fixed prices or both, sign-up by a shared link approved by staff, member vouchers, and the price resolver the storefront and the server share",
         "category": "commerce/catalogue-and-pricing",
@@ -355,7 +355,7 @@
         "inventory": [
           {
             "path": "classes/member-pricing-class/check.mjs",
-            "digest": "97b958e7e9b6292923b598744253fa5c829cf07b2ac8038f6307bd24b10c0701"
+            "digest": "6e43f70f8491ffc364cb0738f0454124399c218e1c1d40de5aac2855140db3e1"
           },
           {
             "path": "classes/member-pricing-class/codes.ts",
@@ -421,8 +421,8 @@
   "implements": [
     {
       "name": "pkg:clod/com.clodhub/member-pricing-class",
-      "version": "1.0.0",
-      "digest": "1d37fd9eb431274ea4847f568f4dc715d794e1894fca76e7526721f8d09064b0"
+      "version": "1.1.0",
+      "digest": "bd3e574d2790525949258182de43b0790135b640efff7177a2ba5dbec5e03f24"
     }
   ],
   "release": {

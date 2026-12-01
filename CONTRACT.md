@@ -52,7 +52,7 @@ No service or account. Plans, vouchers and sign-up sessions are documents in the
 - `node --test tests/web.test.ts` (web, required-local; tools: node 26.5)
 
 ## Scenarios and presentation
-Example Studio's "Friends of the studio" plan gives 15% off massages for six months. At the desk, staff open a sign-up and show its QR code; Ana enters her name and email on her phone, staff approve, and the application emails her the code. On the reserve page she enters it, sees the 60-minute Relaxing Massage at 63.75 euros instead of 75, and the server charges the same. Staff later revoke a partner's code and her next booking is refused.
+Example Shop's "Friends of the shop" plan gives 15% off Example category 1 for six months. At the desk, staff open a sign-up and show its QR code; Ana enters her name and email on her phone, staff approve, and the application emails her the code. On the reserve page she enters it, sees the 60-minute Example service 1 at 63.75 euros instead of 75, and the server charges the same. Staff later revoke a partner's code and her next booking is refused.
 
 ## Updates and removal
 Patch updates replace the files only; plans, vouchers and sessions stay in the records store in the forms their schemas describe (`interfaces/member-plan.schema.json`, `member-voucher.schema.json`, `member-session.schema.json`). Removing the component leaves the three collections in the store; vouchers then give no prices.
